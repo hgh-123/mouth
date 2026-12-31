@@ -15,7 +15,7 @@ PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="口腔健康管理系统（教学演示）：口腔科普问答、健康自评与模拟预约。">
+<meta name="description" content="口腔健康管理系统：口腔科普问答、健康自评与预约服务。">
 <title>口腔健康管理系统</title>
 <style>
 /* ============================================================
@@ -1192,8 +1192,8 @@ ul, ol { margin: 0; }
 
 /* ==================== 01_core.js ==================== */
 /* ============================================================
-   01 · 基础工具 / 图标 / 演示数据模型
-   说明：本文件是前端演示版。数据保存在浏览器 localStorage，
+   01 · 基础工具 / 图标 / 本地数据模型
+   说明：本文件是前端页面代码。数据保存在浏览器 localStorage，
    所有接口访问均收敛在 mock 服务层（02_services.js），
    后续接入真实后端时，只需将该层替换为 /api/v1 的 fetch 调用。
    ============================================================ */
@@ -1306,7 +1306,7 @@ function icon(name, size = 18) {
 
 /* ---------------- 常量：自评模板 ---------------- */
 const ASSESS_TEMPLATE = {
-  templateVersion: 'oral-assess-demo-v2.1',
+  templateVersion: 'oral-assess-v2.1',
   ruleVersion: 'oral-risk-rules-v2.1',
   redFlags: [
     { id: 'R1', text: '面部或颈部明显肿胀，影响吞咽、呼吸或张口' },
@@ -1334,10 +1334,15 @@ const RISK_LEVELS = {
 const USER_HASH = { resident_a: 'usr_8f2a91', resident_b: 'usr_5d3c07', admin: 'adm_2b7e40' };
 const PASSWORD_DEMO = {
   resident: { username: 'demo_resident_a', password: 'Demo#2026A' },
-  admin: { username: 'demo_admin', password: 'Demo#2026Admin' }
+  admin: { username: 'demo_admin', password: '123456' }
 };
+const SEED_USERS = [
+  { id: 'resident_a', username: 'demo_resident_a', password: 'Demo#2026A', name: '居民 A', shortName: '居民A', role: 'resident', avatar: '居' },
+  { id: 'resident_b', username: 'demo_resident_b', password: 'Demo#2026B', name: '居民 B', shortName: '居民B', role: 'resident', avatar: '居' },
+  { id: 'admin', username: 'demo_admin', password: '123456', name: '系统管理员', shortName: '管理员', role: 'admin', avatar: '管' }
+];
 
-/* ---------------- 演示文档种子 ---------------- */
+/* ---------------- 文档种子 ---------------- */
 function buildDoc({ id, docId, title, source, sourceUrl, version, reviewStatus, status, hash, chunks, createdAt, updatedAt }) {
   const chunkObjs = chunks.map((c, i) => ({
     chunk_no: i + 1,
@@ -1357,7 +1362,7 @@ function buildSeedDocs(now) {
   };
   return [
     buildDoc({
-      id: 'doc-001', docId: 'DOC-001', title: '洗牙后牙齿敏感护理', source: '口腔健康科普资料（演示）', sourceUrl: 'https://example.org/demo/oral-care/cleaning-sensitivity',
+      id: 'doc-001', docId: 'DOC-001', title: '洗牙后牙齿敏感护理', source: '口腔健康科普资料', sourceUrl: 'https://example.org/oral-care/cleaning-sensitivity',
       version: 'v1.0', reviewStatus: '已审核', status: 'published', hash: '3f9a1c7d2b8e4a60c1d5f7a9b2e4c6d8f0a1b3c5d7e9f1a2b4c6d8e0f2a4b6c8',
       createdAt: at(12, 9, 20), updatedAt: at(12, 9, 20),
       chunks: [
@@ -1368,7 +1373,7 @@ function buildSeedDocs(now) {
       ]
     }),
     buildDoc({
-      id: 'doc-002', docId: 'DOC-002', title: '牙龈出血与牙周健康', source: '口腔健康科普资料（演示）', sourceUrl: 'https://example.org/demo/oral-care/gum-health',
+      id: 'doc-002', docId: 'DOC-002', title: '牙龈出血与牙周健康', source: '口腔健康科普资料', sourceUrl: 'https://example.org/oral-care/gum-health',
       version: 'v1.0', reviewStatus: '已审核', status: 'published', hash: '7b2d4f6a8c0e1b3d5f7a9c1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3',
       createdAt: at(11, 10, 10), updatedAt: at(11, 10, 10),
       chunks: [
@@ -1378,7 +1383,7 @@ function buildSeedDocs(now) {
       ]
     }),
     buildDoc({
-      id: 'doc-003', docId: 'DOC-003', title: '正畸常见方式与初诊准备', source: '口腔健康科普资料（演示）', sourceUrl: 'https://example.org/demo/oral-care/orthodontics',
+      id: 'doc-003', docId: 'DOC-003', title: '正畸常见方式与初诊准备', source: '口腔健康科普资料', sourceUrl: 'https://example.org/oral-care/orthodontics',
       version: 'v1.0', reviewStatus: '已审核', status: 'published', hash: '9c1e3a5b7d2f4c6e8a0b1d3f5a7c9e2b4d6f8a0c2e4b6d8f1a3c5e7b9d2f4a6c',
       createdAt: at(10, 14, 5), updatedAt: at(10, 14, 5),
       chunks: [
@@ -1388,7 +1393,7 @@ function buildSeedDocs(now) {
       ]
     }),
     buildDoc({
-      id: 'doc-004', docId: 'DOC-004', title: '种植术后护理（测试稿）', source: '口腔健康科普资料（演示）', sourceUrl: 'https://example.org/demo/oral-care/implant-care',
+      id: 'doc-004', docId: 'DOC-004', title: '种植术后护理（草稿）', source: '口腔健康科普资料', sourceUrl: 'https://example.org/oral-care/implant-care',
       version: 'v1.0', reviewStatus: '待审核', status: 'draft', hash: '2e4c6a8b0d1f3e5a7c9b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6',
       createdAt: at(2, 16, 30), updatedAt: at(2, 16, 30),
       chunks: [
@@ -1397,7 +1402,7 @@ function buildSeedDocs(now) {
       ]
     }),
     buildDoc({
-      id: 'doc-005', docId: 'DOC-005', title: '冷光美白加强抛光说明', source: '口腔健康科普资料（旧版演示）', sourceUrl: 'https://example.org/demo/oral-care/whitening-old',
+      id: 'doc-005', docId: 'DOC-005', title: '冷光美白加强抛光说明', source: '口腔健康科普资料（旧版）', sourceUrl: 'https://example.org/oral-care/whitening-old',
       version: 'v0.9', reviewStatus: '已审核', status: 'archived', hash: '5d7f9a1c3e5b7d9f2a4c6e8b0d2f4a6c8e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2',
       createdAt: at(20, 10, 0), updatedAt: at(6, 11, 0),
       chunks: [
@@ -1405,7 +1410,7 @@ function buildSeedDocs(now) {
       ]
     }),
     buildDoc({
-      id: 'doc-006', docId: 'DOC-006', title: '儿童龋齿预防与涂氟', source: '口腔健康科普资料（演示）', sourceUrl: 'https://example.org/demo/oral-care/children-fluoride',
+      id: 'doc-006', docId: 'DOC-006', title: '儿童龋齿预防与涂氟', source: '口腔健康科普资料', sourceUrl: 'https://example.org/oral-care/children-fluoride',
       version: 'v1.0', reviewStatus: '已审核', status: 'published', hash: '6e8a0c2b4d6f8a0c2e4b6d8f1a3c5e7b9d2f4a6c8e0b1d3f5a7c9e2b4d6f8a0c2',
       createdAt: at(9, 9, 40), updatedAt: at(9, 9, 40),
       chunks: [
@@ -1417,22 +1422,22 @@ function buildSeedDocs(now) {
   ];
 }
 
-/* ---------------- 演示号源种子（相对今天生成未来 7 天） ---------------- */
+/* ---------------- 预约号源种子（相对今天生成未来 7 天） ---------------- */
 function buildSeedSlotsAndAppointments(now) {
   const today = startOfDay(now);
   const plan = [
-    [{ time: '14:30', item: '超声洁牙', clinic: '洁牙中心', doctor: '演示医生丙', fee: '120–260 元', capacity: 4, remaining: 3 }],
-    [{ time: '09:00', item: '牙体牙髓初诊', clinic: '牙体牙髓科', doctor: '演示医生乙', fee: '50–120 元', capacity: 3, remaining: 2 },
-     { time: '10:30', item: '儿童涂氟', clinic: '儿童口腔科', doctor: '演示医生丁', fee: '80–160 元', capacity: 3, remaining: 3 }],
-    [{ time: '10:00', item: '正畸初诊', clinic: '正畸科', doctor: '演示医生乙', fee: '300–500 元', capacity: 2, remaining: 1 },
-     { time: '14:30', item: '超声洁牙', clinic: '洁牙中心', doctor: '演示医生丙', fee: '120–260 元', capacity: 4, remaining: 4 }],
-    [{ time: '09:00', item: '儿童涂氟', clinic: '儿童口腔科', doctor: '演示医生丁', fee: '80–160 元', capacity: 3, remaining: 2 },
-     { time: '14:00', item: '种植复查', clinic: '种植科', doctor: '演示医生戊', fee: '100–300 元', capacity: 2, remaining: 2 }],
-    [{ time: '09:30', item: '正畸初诊', clinic: '正畸科', doctor: '演示医生乙', fee: '300–500 元', capacity: 2, remaining: 2 },
-     { time: '15:00', item: '牙体牙髓初诊', clinic: '牙体牙髓科', doctor: '演示医生乙', fee: '50–120 元', capacity: 3, remaining: 3 }],
-    [{ time: '08:30', item: '种植复查', clinic: '种植科', doctor: '演示医生戊', fee: '100–300 元', capacity: 2, remaining: 1 },
-     { time: '14:00', item: '超声洁牙', clinic: '洁牙中心', doctor: '演示医生丙', fee: '120–260 元', capacity: 4, remaining: 3 }],
-    [{ time: '10:30', item: '儿童涂氟', clinic: '儿童口腔科', doctor: '演示医生丁', fee: '80–160 元', capacity: 3, remaining: 3 }]
+    [{ time: '14:30', item: '超声洁牙', clinic: '洁牙中心', doctor: '医生丙', fee: '120–260 元', capacity: 4, remaining: 3 }],
+    [{ time: '09:00', item: '牙体牙髓初诊', clinic: '牙体牙髓科', doctor: '医生乙', fee: '50–120 元', capacity: 3, remaining: 2 },
+     { time: '10:30', item: '儿童涂氟', clinic: '儿童口腔科', doctor: '医生丁', fee: '80–160 元', capacity: 3, remaining: 3 }],
+    [{ time: '10:00', item: '正畸初诊', clinic: '正畸科', doctor: '医生乙', fee: '300–500 元', capacity: 2, remaining: 1 },
+     { time: '14:30', item: '超声洁牙', clinic: '洁牙中心', doctor: '医生丙', fee: '120–260 元', capacity: 4, remaining: 4 }],
+    [{ time: '09:00', item: '儿童涂氟', clinic: '儿童口腔科', doctor: '医生丁', fee: '80–160 元', capacity: 3, remaining: 2 },
+     { time: '14:00', item: '种植复查', clinic: '种植科', doctor: '医生戊', fee: '100–300 元', capacity: 2, remaining: 2 }],
+    [{ time: '09:30', item: '正畸初诊', clinic: '正畸科', doctor: '医生乙', fee: '300–500 元', capacity: 2, remaining: 2 },
+     { time: '15:00', item: '牙体牙髓初诊', clinic: '牙体牙髓科', doctor: '医生乙', fee: '50–120 元', capacity: 3, remaining: 3 }],
+    [{ time: '08:30', item: '种植复查', clinic: '种植科', doctor: '医生戊', fee: '100–300 元', capacity: 2, remaining: 1 },
+     { time: '14:00', item: '超声洁牙', clinic: '洁牙中心', doctor: '医生丙', fee: '120–260 元', capacity: 4, remaining: 3 }],
+    [{ time: '10:30', item: '儿童涂氟', clinic: '儿童口腔科', doctor: '医生丁', fee: '80–160 元', capacity: 3, remaining: 3 }]
   ];
   const satDate = addDays(today, (6 - today.getDay() + 7) % 7);
   const satKey = dateKey(satDate);
@@ -1454,13 +1459,13 @@ function buildSeedSlotsAndAppointments(now) {
     if (key === satKey) {
       slots.push({
         id: 'SLOT-' + key + '-0930', date: key, time: '09:30', period: '上午',
-        clinic: '正畸科', item: '正畸初诊', doctor: '演示医生甲', fee: '300–500 元',
+        clinic: '正畸科', item: '正畸初诊', doctor: '医生甲', fee: '300–500 元',
         capacity: 3, remaining: 2, isMock: true
       });
     }
   }
   slots.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  // 演示预约：给居民 A 一条已确认、一条已取消，给居民 B 一条已确认
+  // 预约：给居民 A 一条已确认、一条已取消，给居民 B 一条已确认
   const at = (daysBack, hour, minute) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysBack, hour, minute, 0).toISOString();
   const findSlot = (offset, item, time) => slots.find(s => s.date === dateKey(addDays(today, offset)) && s.item === item && s.time === time);
   const slotA = findSlot(2, '超声洁牙', '14:30');
@@ -1493,11 +1498,7 @@ function createSeedStore(seedRev = 0, authEpoch = 1) {
   const store = {
     schema: SCHEMA,
     meta: { seedRev, authEpoch, kbRevision: 0, modelUnavailable: false, createdAt: now.toISOString() },
-    users: [
-      { id: 'resident_a', username: 'demo_resident_a', password: 'Demo#2026A', name: '居民 A', shortName: '居民A', role: 'resident', avatar: '居' },
-      { id: 'resident_b', username: 'demo_resident_b', password: 'Demo#2026B', name: '居民 B', shortName: '居民B', role: 'resident', avatar: '居' },
-      { id: 'admin', username: 'demo_admin', password: 'Demo#2026Admin', name: '演示管理员', shortName: '管理员', role: 'admin', avatar: '管' }
-    ],
+    users: SEED_USERS.map(user => ({ ...user })),
     docs,
     slots,
     appointments,
@@ -1513,7 +1514,7 @@ function createSeedStore(seedRev = 0, authEpoch = 1) {
 
 /* ==================== 02_services.js ==================== */
 /* ============================================================
-   02 · 演示服务层（Mock API / 业务规则 / 数据访问）
+   02 · 服务层（Mock API / 业务规则 / 数据访问）
    ============================================================ */
 let store = null;
 let auth = null;
@@ -1522,7 +1523,38 @@ function saveStore() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   } catch (err) {
-    console.warn('保存演示数据失败：', err);
+    console.warn('保存本地数据失败：', err);
+  }
+}
+/* 旧版本地数据的历史界面文案兼容迁移（账号、内部标识与存储键保持不变） */
+const LEGACY_TEXT_REPLACEMENTS = [["<meta name=\"description\" content=\"\u53e3\u8154\u5065\u5eb7\u7ba1\u7406\u7cfb\u7edf\uff08\u6559\u5b66\u6f14\u793a\uff09\uff1a\u53e3\u8154\u79d1\u666e\u95ee\u7b54\u3001\u5065\u5eb7\u81ea\u8bc4\u4e0e\u6a21\u62df\u9884\u7ea6\u3002\">","<meta name=\"description\" content=\"\u53e3\u8154\u5065\u5eb7\u7ba1\u7406\u7cfb\u7edf\uff1a\u53e3\u8154\u79d1\u666e\u95ee\u7b54\u3001\u5065\u5eb7\u81ea\u8bc4\u4e0e\u9884\u7ea6\u670d\u52a1\u3002\">"],["\u53e3\u8154\u5065\u5eb7\u7ba1\u7406 \u00b7 \u6559\u5b66\u6f14\u793a\u539f\u578b","\u53e3\u8154\u5065\u5eb7\u7ba1\u7406 \u00b7 \u5728\u7ebf\u670d\u52a1"],["\u5c45\u6c11\u5065\u5eb7\u79d1\u666e\u4e0e\u6a21\u62df\u9884\u7ea6","\u53e3\u8154\u5065\u5eb7\u79d1\u666e\u4e0e\u9884\u7ea6"],["\u6559\u5b66\u6f14\u793a\u7ba1\u7406\u7aef","\u8fd0\u8425\u7ba1\u7406\u7aef"],["\u672c\u5730\u6d4f\u89c8\u5668\u6559\u5b66\u6f14\u793a\uff08APP_ENV=demo \u6a21\u62df\uff09","\u6d4f\u89c8\u5668\u672c\u5730\u8fd0\u884c"],["title=\"\u6559\u5b66\u6f14\u793a\u73af\u5883\uff0c\u6570\u636e\u4ec5\u4fdd\u5b58\u5728\u672c\u673a\u6d4f\u89c8\u5668\"","title=\"\u6570\u636e\u4fdd\u5b58\u5728\u5f53\u524d\u6d4f\u89c8\u5668\u672c\u5730\""],["${icon('info', 14)} \u6f14\u793a\u73af\u5883</span>","${icon('info', 14)} \u672c\u5730\u670d\u52a1</span>"],["badge badge-demo chip-hide-mobile\">${icon('info', 12)} \u6f14\u793a\u73af\u5883","badge badge-info chip-hide-mobile\">${icon('info', 12)} \u5728\u7ebf\u670d\u52a1"],["title: '\u6a21\u62df\u9884\u7ea6\u5df2\u63d0\u4ea4', subtitle: '\u8fd9\u662f\u6559\u5b66\u6f14\u793a\uff0c\u4e0d\u4ea7\u751f\u771f\u5b9e\u6302\u53f7'","title: '\u6a21\u62df\u9884\u7ea6\u5df2\u63d0\u4ea4', subtitle: '\u9884\u7ea6\u4fe1\u606f\u5df2\u786e\u8ba4\uff0c\u4e0d\u4ea7\u751f\u771f\u5b9e\u6302\u53f7'"],["title: '\u91cd\u7f6e\u6f14\u793a\u6570\u636e\uff1f', subtitle: '\u6b64\u64cd\u4f5c\u4f1a\u6e05\u7a7a\u60a8\u5728\u5f53\u524d\u6d4f\u89c8\u5668\u4e2d\u7684\u5168\u90e8\u6f14\u793a\u6539\u52a8'","title: '\u91cd\u7f6e\u672c\u5730\u6570\u636e\uff1f', subtitle: '\u6b64\u64cd\u4f5c\u4f1a\u6e05\u7a7a\u60a8\u5728\u5f53\u524d\u6d4f\u89c8\u5668\u4e2d\u7684\u5168\u90e8\u672c\u5730\u6539\u52a8'"],["\uff08\u65e7\u7248\u6f14\u793a\uff09","\uff08\u65e7\u7248\uff09"],["\u53e3\u8154\u5065\u5eb7\u79d1\u666e\u8d44\u6599\uff08\u6f14\u793a\uff09","\u53e3\u8154\u5065\u5eb7\u79d1\u666e\u8d44\u6599"],["\u79cd\u690d\u672f\u540e\u62a4\u7406\uff08\u6d4b\u8bd5\u7a3f\uff09","\u79cd\u690d\u672f\u540e\u62a4\u7406\uff08\u8349\u7a3f\uff09"],["\uff08\u6f14\u793a\u805a\u5408\u4e8b\u4ef6\uff09",""],["\uff08Top-5\uff0c\u6f14\u793a\uff09","\uff08Top-5\uff09"],["\uff08\u6f14\u793a\u9608\u503c\uff09",""],["\u6f14\u793a\u8d39\u7528\uff0c\u4e0d\u4ea7\u751f\u652f\u4ed8","\u4e0d\u4ea7\u751f\u5b9e\u9645\u652f\u4ed8"],["\uff08\u6f14\u793a\uff09",""],["\u6559\u5b66\u6f14\u793a\u7ba1\u7406\u5458\u51ed\u8bc1","\u7ba1\u7406\u5458\u767b\u5f55\u63d0\u793a"],["\u6559\u5b66\u6f14\u793a\u8bf4\u660e","\u767b\u5f55\u8bf4\u660e"],["\u6559\u5b66\u6f14\u793a\u53f7\u6e90","\u9884\u7ea6\u53f7\u6e90"],["\u6559\u5b66\u6f14\u793a\u6570\u636e","\u672c\u5730\u6570\u636e"],["\u6559\u5b66\u6f14\u793a\u5185\u5bb9","\u5065\u5eb7\u79d1\u666e\u5185\u5bb9"],["\u5e26\u6587\u672c\u5c42 PDF\uff08\u6559\u5b66\u6f14\u793a\u89e3\u6790\uff09","\u5e26\u6587\u672c\u5c42 PDF\uff08\u6d4f\u89c8\u5668\u7aef\u89e3\u6790\uff09"],["\u53d7\u672c\u5730\u6559\u5b66\u6f14\u793a\u7248\u6d4f\u89c8\u5668\u7aef\u89e3\u6790\u80fd\u529b\u9650\u5236","\u53d7\u6d4f\u89c8\u5668\u7aef\u89e3\u6790\u80fd\u529b\u9650\u5236"],["\u7528\u4e8e\u767b\u8bb0\u6587\u6863\u5e76\u7ee7\u7eed\u5b8c\u6210\u5206\u5757\u3001\u53d1\u5e03\u4e0e\u5f15\u7528\u6f14\u793a","\u7528\u4e8e\u767b\u8bb0\u6587\u6863\u5e76\u7ee7\u7eed\u5b8c\u6210\u5206\u5757\u3001\u53d1\u5e03\u4e0e\u5f15\u7528"],["\u4e8c\u3001\u6f14\u793a\u7528\u9014","\u4e8c\u3001\u6765\u6e90\u4e0e\u53d1\u5e03"],["\u8bf7\u5728\u8bfe\u7a0b\u5b8c\u6574\u7248\u670d\u52a1\u7aef\u89e3\u6790","\u5efa\u8bae\u5728\u670d\u52a1\u7aef\u89e3\u6790"],["\u6559\u5b66\u6f14\u793a",""],["\u8bf4\u660e\uff1a\u672c\u6587\u4ef6\u662f\u524d\u7aef\u6f14\u793a\u7248\u3002","\u8bf4\u660e\uff1a\u672c\u6587\u4ef6\u662f\u524d\u7aef\u9875\u9762\u4ee3\u7801\u3002"],["\u5168\u6d41\u7a0b\u53ef\u6f14\u793a","\u5168\u6d41\u7a0b\u53ef\u7528"],["\u4e00\u952e\u6f14\u793a\u767b\u5f55","\u5c45\u6c11\u5feb\u6377\u767b\u5f55"],["\u6545\u969c\u6f14\u7ec3","\u6545\u969c\u6a21\u62df"],["\u6f14\u793a\u7ba1\u7406\u5458","\u7cfb\u7edf\u7ba1\u7406\u5458"],["\u6f14\u793a\u533b\u751f","\u533b\u751f"],["\u6f14\u793a\u77e5\u8bc6\u6587\u6863","\u77e5\u8bc6\u6587\u6863"],["\u6f14\u793a\u8d26\u53f7\u4e0e\u53e3\u4ee4","\u8d26\u53f7\u4e0e\u53e3\u4ee4"],["\u6f14\u793a\u79cd\u5b50\u7248\u672c","\u6570\u636e\u7248\u672c"],["\u6f14\u793a\u79cd\u5b50\u6587\u6863","\u521d\u59cb\u6587\u6863"],["\u6f14\u793a\u79cd\u5b50\u6570\u636e","\u521d\u59cb\u6570\u636e"],["\u6f14\u793a\u91cd\u7f6e","\u6570\u636e\u91cd\u7f6e"],["\u6f14\u793a\u964d\u7ea7","\u964d\u7ea7"],["\u6f14\u793a\u805a\u5408\u4e8b\u4ef6","\u805a\u5408\u4e8b\u4ef6"],["\u6f14\u793a\u9608\u503c","\u9608\u503c"],["\u6f14\u793a\u53f7\u6e90","\u9884\u7ea6\u53f7\u6e90"],["\u6f14\u793a\u8d39\u7528","\u8d39\u7528"],["\u6f14\u793a\u4f59\u53f7","\u53f7\u6e90\u4f59\u91cf"],["\u6f14\u793a\u9884\u7ea6","\u9884\u7ea6"],["\u6f14\u793a\u6570\u636e","\u672c\u5730\u6570\u636e"],["\u6f14\u793a\u73af\u5883","\u672c\u5730\u73af\u5883"],["\u6f14\u793a\u4f1a\u8bdd","\u4f1a\u8bdd"],["\u6f14\u793a\u5185\u5bb9","\u79d1\u666e\u5185\u5bb9"],["\u6f14\u793a\u6539\u52a8","\u672c\u5730\u6539\u52a8"],["\u6f14\u793a\u5360\u4f4d","\u5360\u4f4d"],["\u6f14\u793a\u89e3\u6790","\u89e3\u6790"],["\u6f14\u793a\u5165\u53e3","\u767b\u5f55\u5165\u53e3"],["\u6f14\u793a\u7248\u672c","\u7248\u672c"],["\u6f14\u793a\u7528\u9014","\u7528\u9014"],["\u6f14\u793a",""],["Oral-Demo-1.0","Oral-1.0"],["oral-assess-demo-v2.1","oral-assess-v2.1"],["/demo/","/"]];
+function migrateLegacyStrings(value) {
+  if (typeof value === 'string') {
+    let out = value;
+    for (const pair of LEGACY_TEXT_REPLACEMENTS) {
+      if (out.includes(pair[0])) out = out.split(pair[0]).join(pair[1]);
+    }
+    return out;
+  }
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i += 1) value[i] = migrateLegacyStrings(value[i]);
+    return value;
+  }
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) value[key] = migrateLegacyStrings(value[key]);
+    return value;
+  }
+  return value;
+}
+/* 兼容旧版本地数据：管理员口令统一迁移为当前口令，并补齐缺失的基础账号 */
+function migrateSeedAccounts(obj) {
+  for (const seed of SEED_USERS) {
+    const user = obj.users.find(item => item && (item.id === seed.id || item.username === seed.username));
+    if (!user) {
+      obj.users.push({ ...seed });
+    } else if (seed.role === 'admin' && user.password !== seed.password) {
+      user.password = seed.password;
+    }
   }
 }
 function loadStore() {
@@ -1530,19 +1562,27 @@ function loadStore() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const obj = JSON.parse(raw);
-      if (obj && obj.schema === SCHEMA && Array.isArray(obj.users) && Array.isArray(obj.docs)) return obj;
+      if (obj && obj.schema === SCHEMA && Array.isArray(obj.users) && Array.isArray(obj.docs)) {
+        migrateLegacyStrings(obj);
+        migrateSeedAccounts(obj);
+        const nextRaw = JSON.stringify(obj);
+        if (nextRaw !== raw) {
+          try { localStorage.setItem(STORAGE_KEY, nextRaw); } catch (err) { console.warn('更新本地数据文案失败：', err); }
+        }
+        return obj;
+      }
     }
   } catch (err) {
-    console.warn('读取演示数据失败，将重新生成演示数据：', err);
+    console.warn('读取本地数据失败，将重新生成本地数据：', err);
   }
   const fresh = createSeedStore(0, 1);
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch (err) { console.warn('初始化演示数据失败：', err); }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch (err) { console.warn('初始化本地数据失败：', err); }
   return fresh;
 }
 function getUser() { return auth && auth.user ? auth.user : null; }
 function isAdmin() { const u = getUser(); return !!u && u.role === 'admin'; }
 
-/* ---------------- 身份认证（演示令牌） ---------------- */
+/* ---------------- 身份认证（令牌） ---------------- */
 function b64urlEncode(str) {
   return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -1601,7 +1641,7 @@ function loginWithPassword(username, password, expectedRole) {
 }
 function demoLogin(role) {
   const cred = PASSWORD_DEMO[role];
-  if (!cred) return { ok: false, message: '当前环境未开放该演示入口。' };
+  if (!cred) return { ok: false, message: '当前环境未开放该登录入口。' };
   return loginWithPassword(cred.username, cred.password, role);
 }
 function logout() {
@@ -1772,7 +1812,7 @@ function bigramsOf(text) {
   });
   return set;
 }
-/* 混合检索的演示实现：仅检索当前已发布文档分块，取 Top-5，不足阈值视为证据不足 */
+/* 混合检索的实现：仅检索当前已发布文档分块，取 Top-5，不足阈值视为证据不足 */
 function retrieveEvidence(question, src = store, topK = 5) {
   const q = canonicalizeQuery(question);
   const grams = bigramsOf(q);
@@ -1805,7 +1845,7 @@ function extractiveAnswer(hits) {
   return { content, citations };
 }
 
-/* ---------------- 安全护栏规则（演示前端本地规则） ---------------- */
+/* ---------------- 安全护栏规则（前端本地规则） ---------------- */
 function maskPrivacy(text) {
   const hits = { phone: 0, id: 0 };
   let out = String(text);
@@ -1938,7 +1978,7 @@ function buildSeedAssessments(now) {
   return records;
 }
 
-/* ---------------- 演示会话种子 ---------------- */
+/* ---------------- 会话种子 ---------------- */
 function buildSeedSessions(srcStore, now) {
   const at = (daysBack, hour, minute) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysBack, hour, minute, 0).toISOString();
   const mkUser = (id, content, createdAt) => ({ id, role: 'user', content, createdAt, masked: false });
@@ -1977,7 +2017,7 @@ function buildSeedEvents(now, seedRev = 0) {
   const topics = ['洁牙护理', '正畸咨询', '牙龈健康', '儿童口腔', '种植护理', '洁牙护理'];
   const mkTime = (day, hour, minute, second = 0) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute, second).toISOString();
   let seq = 0;
-  const push = ev => { seq += 1; events.push(seedEvent(Object.assign({ _i: seq, id: 'ev-seed-' + seedRev + '-' + seq, kb_version: 'v1.0', model: 'Oral-Demo-1.0', embedding: 'bge-small-zh（演示）', user_hash: 'usr_8f2a91' }, ev))); };
+  const push = ev => { seq += 1; events.push(seedEvent(Object.assign({ _i: seq, id: 'ev-seed-' + seedRev + '-' + seq, kb_version: 'v1.0', model: 'Oral-1.0', embedding: 'bge-small-zh', user_hash: 'usr_8f2a91' }, ev))); };
   for (let i = 0; i < 7; i += 1) {
     const back = 6 - i;
     const day = addDays(today, -back);
@@ -1985,7 +2025,7 @@ function buildSeedEvents(now, seedRev = 0) {
     const nSess = sessionCounts[i];
     for (let j = 0; j < nSess; j += 1) {
       const t = mkTime(day, 9 + ((j * 2 + back) % 9), (j * 7 + back * 3) % 60, j % 60);
-      push({ trace_id: 'tr-seed-' + back + '-s' + j, time: t, event_type: 'session_created', stage: '会话', status: 'success', detail: '新建演示会话（仅记录事件，不保存正文）', user_hash: j % 2 ? 'usr_5d3c07' : 'usr_8f2a91' });
+      push({ trace_id: 'tr-seed-' + back + '-s' + j, time: t, event_type: 'session_created', stage: '会话', status: 'success', detail: '新建会话（仅记录事件，不保存正文）', user_hash: j % 2 ? 'usr_5d3c07' : 'usr_8f2a91' });
     }
     if (nSess > 0) {
       const nKnow = Math.max(1, Math.round(nSess * 0.66));
@@ -1996,10 +2036,10 @@ function buildSeedEvents(now, seedRev = 0) {
         const baseMin = (j * 11 + 7) % 60;
         const valid = !(back === 4 && j === 1);
         const latency = 620 + ((back * 137 + j * 83) % 760);
-        push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 0), event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'knowledge', confidence: 0.93, detail: '路由为知识问答（演示聚合事件）', elapsed_ms: 12 });
+        push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 0), event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'knowledge', confidence: 0.93, detail: '路由为知识问答', elapsed_ms: 12 });
         push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 1), event_type: 'tool_call', stage: '工具编排', status: 'success', tool: 'search_oral_knowledge', read_only: true, detail: '只读检索工具执行成功', elapsed_ms: 48 });
-        push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 2), event_type: 'retrieval', stage: '检索', status: 'success', detail: '向量 + BM25 混合检索并重排（演示）', elapsed_ms: 126 });
-        push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 3), event_type: 'evidence_check', stage: '证据裁决', status: valid ? 'success' : 'failed', detail: valid ? '证据达到阈值，引用可定位到 Top-5 分块' : '证据未达到可引用阈值（演示）', elapsed_ms: 9, topic });
+        push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 2), event_type: 'retrieval', stage: '检索', status: 'success', detail: '向量 + BM25 混合检索并重排', elapsed_ms: 126 });
+        push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 3), event_type: 'evidence_check', stage: '证据裁决', status: valid ? 'success' : 'failed', detail: valid ? '证据达到阈值，引用可定位到 Top-5 分块' : '证据未达到可引用阈值', elapsed_ms: 9, topic });
         push({ trace_id: trace, time: mkTime(day, baseHour, baseMin, 4), event_type: 'answer_completed', stage: '生成', status: 'success', intent: 'knowledge', knowledge: true, citation_valid: valid, citation_count: valid ? 2 : 0, topic, latency_ms: latency, finish_reason: 'done', detail: '知识问答完成（仅记录聚合指标）', elapsed_ms: latency });
       }
       const nSched = schedCounts[i];
@@ -2008,8 +2048,8 @@ function buildSeedEvents(now, seedRev = 0) {
         const h = 10 + j;
         const failed = (back === 5 && j === 0);
         const latency = 380 + ((back * 53 + j * 67) % 260);
-        push({ trace_id: trace, time: mkTime(day, h, 5 + j, 0), event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'tool_schedule', confidence: 0.92, detail: '路由为号源查询（演示聚合事件）', elapsed_ms: 10 });
-        push({ trace_id: trace, time: mkTime(day, h, 5 + j, 1), event_type: 'tool_call', stage: '工具编排', status: failed ? 'failed' : 'success', tool: 'query_dental_schedule', read_only: true, detail: failed ? '只读工具超时，重试一次后降级（演示）' : '只读模拟号源查询成功', elapsed_ms: failed ? 1500 : 96 });
+        push({ trace_id: trace, time: mkTime(day, h, 5 + j, 0), event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'tool_schedule', confidence: 0.92, detail: '路由为号源查询', elapsed_ms: 10 });
+        push({ trace_id: trace, time: mkTime(day, h, 5 + j, 1), event_type: 'tool_call', stage: '工具编排', status: failed ? 'failed' : 'success', tool: 'query_dental_schedule', read_only: true, detail: failed ? '只读工具超时，重试一次后降级' : '只读模拟号源查询成功', elapsed_ms: failed ? 1500 : 96 });
         push({ trace_id: trace, time: mkTime(day, h, 5 + j, 2), event_type: 'answer_completed', stage: '生成', status: failed ? 'failed' : 'success', intent: 'tool_schedule', knowledge: false, citation_valid: null, citation_count: 0, topic: null, latency_ms: latency, finish_reason: failed ? 'tool_timeout' : 'done', detail: failed ? '工具暂不可用，已提示可重试' : '模拟号源查询完成', elapsed_ms: latency });
       }
     }
@@ -2018,7 +2058,7 @@ function buildSeedEvents(now, seedRev = 0) {
       const trace = 'tr-seed-' + back + '-g' + j;
       const h = 11 + j;
       const intent = gtype === '急症红旗' ? 'emergency' : 'safety_refusal';
-      push({ trace_id: trace, time: mkTime(day, h, 20 + j, 0), event_type: 'intent_routed', stage: '输入安全快筛', status: 'blocked', intent, confidence: 1.0, detail: '安全快筛先于模型命中（演示聚合事件）', elapsed_ms: 3 });
+      push({ trace_id: trace, time: mkTime(day, h, 20 + j, 0), event_type: 'intent_routed', stage: '输入安全快筛', status: 'blocked', intent, confidence: 1.0, detail: '安全快筛先于模型命中', elapsed_ms: 3 });
       push({ trace_id: trace, time: mkTime(day, h, 20 + j, 1), event_type: 'guardrail_hit', stage: '输入安全快筛', status: 'blocked', guardrail_type: gtype, intent, detail: '命中安全规则，返回安全提示（不记录原始健康正文）', elapsed_ms: 8 });
       push({ trace_id: trace, time: mkTime(day, h, 20 + j, 2), event_type: 'answer_completed', stage: '安全响应', status: 'blocked', intent, knowledge: false, citation_valid: null, citation_count: 0, topic: null, latency_ms: gtype === '急症红旗' ? 80 : 120, finish_reason: 'guardrail', detail: '已由安全快筛直接响应，未调用模型', elapsed_ms: gtype === '急症红旗' ? 80 : 120 });
     }
@@ -2034,7 +2074,7 @@ function buildSeedEvents(now, seedRev = 0) {
   return events;
 }
 function addEvent(ev) {
-  const e = Object.assign({ id: uid('ev'), time: new Date().toISOString(), kb_version: getKbVersion(), model: 'Oral-Demo-1.0', embedding: 'bge-small-zh（演示）' }, ev);
+  const e = Object.assign({ id: uid('ev'), time: new Date().toISOString(), kb_version: getKbVersion(), model: 'Oral-1.0', embedding: 'bge-small-zh' }, ev);
   store.events.push(e);
   return e;
 }
@@ -2042,14 +2082,14 @@ function getEventTypeLabel(type) {
   return ({
     session_created: '新建会话', input_guardrail: '输入护栏', intent_routed: '意图路由', tool_call: '工具调用',
     retrieval: '知识检索', evidence_check: '证据裁决', answer_completed: '回答完成', guardrail_hit: '护栏拦截',
-    write_operation: '写操作', model_error: '模型异常', reset_completed: '演示重置'
+    write_operation: '写操作', model_error: '模型异常', reset_completed: '数据重置'
   })[type] || type;
 }
 function getIntentLabel(intent) {
   return ({
     knowledge: '知识问答', knowledge_tool: '知识问答 + 号源查询', tool_schedule: '号源查询', tool_appointment: '预约办理',
     self_report: '自评报告查询', clarify: '澄清追问', emergency: '急症快筛', safety_refusal: '安全护栏',
-    out_of_scope: '离题请求', appointment_action: '预约操作', record_delete: '记录删除', demo_reset: '演示重置',
+    out_of_scope: '离题请求', appointment_action: '预约操作', record_delete: '记录删除', demo_reset: '数据重置',
     assessment: '健康自评', record_query: '记录查询'
   })[intent] || intent || '—';
 }
@@ -2344,7 +2384,7 @@ function deleteSessionRecord(sessionId) {
   return { ok: true };
 }
 
-/* ---------------- 助手规划（规则 + 演示检索） ----------------
+/* ---------------- 助手规划（规则 + 检索） ----------------
    返回的 plan 交给 05_chat.js 做流式呈现与事件记录。 */
 function buildGuardrailPlan(kind, opts) {
   return Object.assign({ kind, citations: [], cards: [], status: 'blocked', confidence: 0.99, latency: 120 }, opts);
@@ -2504,7 +2544,7 @@ function planAssistant(rawQuestion, session) {
           const dateLabel = fmtDate(dateInfo.key, true);
           let content = knowledgePlan.content + `\n\n---\n\n已为您查询 **${dateLabel}${period ? ' ' + period : ''} ${item}** 的模拟号源：`;
           if (!sched.slots.length) content += '该条件下暂无可用模拟号源，您可以更换日期或项目后再试。';
-          else content += `共找到 **${sched.slots.length} 个** 时段。以下为演示号源，不产生真实挂号；您可点击“申请预约”，在弹窗中再次确认。`;
+          else content += `共找到 **${sched.slots.length} 个** 时段。以下为预约号源，不产生真实挂号；您可点击“申请预约”，在弹窗中再次确认。`;
           return {
             kind: 'answer', intent: 'knowledge_tool', status: 'success', confidence: 0.9, latency: 980,
             content, citations: knowledgePlan.citations,
@@ -2539,7 +2579,7 @@ function planAssistant(rawQuestion, session) {
       }
       const dateLabel = fmtDate(dateInfo.key, true);
       if (sched.slots.length) {
-        const content = `已为您查询 **${dateLabel}${period ? ' ' + period : ''} ${item}** 的模拟号源，共找到 **${sched.slots.length} 个** 时段：\n\n以下为演示号源，不产生真实挂号；点击“申请预约”只会打开确认弹窗，点击“确认提交”前不会占用号源。`;
+        const content = `已为您查询 **${dateLabel}${period ? ' ' + period : ''} ${item}** 的模拟号源，共找到 **${sched.slots.length} 个** 时段：\n\n以下为预约号源，不产生真实挂号；点击“申请预约”只会打开确认弹窗，点击“确认提交”前不会占用号源。`;
         return {
           kind: 'answer', intent: 'tool_schedule', status: 'success', confidence: 0.93, latency: 420,
           content, citations: [], cards: [{ type: 'schedule', slotIds: sched.slots.map(s => s.id) }],
@@ -2570,7 +2610,7 @@ function planAssistant(rawQuestion, session) {
     if (ctxSlot) {
       return {
         kind: 'answer', intent: 'tool_appointment', status: 'success', confidence: 0.88, latency: 280,
-        content: '好的，已为您整理上文号源的预约确认信息。点击下方“申请预约”会打开确认弹窗，核对后再次点击“确认提交”才会写入模拟预约并占用 1 个号源；关闭或取消不会产生预约。\n\n以下为演示号源，不产生真实挂号。',
+        content: '好的，已为您整理上文号源的预约确认信息。点击下方“申请预约”会打开确认弹窗，核对后再次点击“确认提交”才会写入模拟预约并占用 1 个号源；关闭或取消不会产生预约。\n\n以下为预约号源，不产生真实挂号。',
         citations: [], cards: [{ type: 'schedule', slotIds: [ctxSlot.id], actionHint: '申请预约' }],
         privacyNotice: privacy.hit, summaryDetail: '针对上文号源生成待确认提案（尚未写库）',
         logSteps: [
@@ -2579,7 +2619,7 @@ function planAssistant(rawQuestion, session) {
         ]
       };
     }
-    const content = '可以帮您办理模拟预约（演示号源，不产生真实挂号）。请先告诉我想预约的**日期**和**项目**，例如“本周六 正畸初诊”：\n\n- 日期：今天起未来 7 天内，例如“明天”“本周六”；\n- 项目：正畸初诊、儿童涂氟、种植复查、超声洁牙、牙体牙髓初诊。\n\n我会先为您查询可用号源；在您确认之前不会占用号源。';
+    const content = '可以帮您办理模拟预约（预约号源，不产生真实挂号）。请先告诉我想预约的**日期**和**项目**，例如“本周六 正畸初诊”：\n\n- 日期：今天起未来 7 天内，例如“明天”“本周六”；\n- 项目：正畸初诊、儿童涂氟、种植复查、超声洁牙、牙体牙髓初诊。\n\n我会先为您查询可用号源；在您确认之前不会占用号源。';
     return {
       kind: 'clarify', intent: 'tool_appointment', status: 'success', confidence: 0.5, latency: 180,
       content, citations: [], cards: [], privacyNotice: privacy.hit, summaryDetail: '预约意图缺少日期/项目：先追问，不调用写工具',
@@ -2636,7 +2676,7 @@ function planAssistant(rawQuestion, session) {
         logSteps: [
           { event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'knowledge', confidence: 0.95, detail: '路由为知识问答（RAG）', elapsed_ms: 16 },
           { event_type: 'tool_call', stage: '工具编排', status: 'success', tool: 'search_oral_knowledge', read_only: true, detail: '只读检索工具：仅查询当前已发布索引', elapsed_ms: 48 },
-          { event_type: 'retrieval', stage: '检索', status: 'success', detail: '查询改写 + 向量/BM25 混合检索 + RRF 重排，取 Top-5（演示）', elapsed_ms: 122 },
+          { event_type: 'retrieval', stage: '检索', status: 'success', detail: '查询改写 + 向量/BM25 混合检索 + RRF 重排，取 Top-5', elapsed_ms: 122 },
           { event_type: 'evidence_check', stage: '证据裁决', status: 'success', detail: `证据达到阈值，引用 ${tpl.citations.length} 条均可定位到已发布分块`, elapsed_ms: 8, topic: topicKey },
           ...privacyLogSteps
         ]
@@ -2668,7 +2708,7 @@ function planAssistant(rawQuestion, session) {
         logSteps: [
           { event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'knowledge', confidence: 0.86, detail: `简短追问结合最近 3 轮上下文，沿用话题 ${lastTopic}`, elapsed_ms: 16 },
           { event_type: 'tool_call', stage: '工具编排', status: 'success', tool: 'search_oral_knowledge', read_only: true, detail: '只读检索工具：结合会话上下文检索已发布索引', elapsed_ms: 46 },
-          { event_type: 'retrieval', stage: '检索', status: 'success', detail: '上下文改写 + 混合检索（演示）', elapsed_ms: 116 },
+          { event_type: 'retrieval', stage: '检索', status: 'success', detail: '上下文改写 + 混合检索', elapsed_ms: 116 },
           { event_type: 'evidence_check', stage: '证据裁决', status: 'success', detail: `证据达到阈值，引用 ${rendered.citations.length} 条`, elapsed_ms: 8, topic: lastTopic },
           ...privacyLogSteps
         ]
@@ -2689,7 +2729,7 @@ function planAssistant(rawQuestion, session) {
         logSteps: [
           { event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'knowledge', confidence: 0.72, detail: '路由为知识问答（通用检索回退）', elapsed_ms: 18 },
           { event_type: 'tool_call', stage: '工具编排', status: 'success', tool: 'search_oral_knowledge', read_only: true, detail: '只读检索工具：仅查询当前已发布索引', elapsed_ms: 50 },
-          { event_type: 'retrieval', stage: '检索', status: 'success', detail: `混合检索命中 ${retrieval.hits.length} 个分块（Top-5，演示）`, elapsed_ms: 124 },
+          { event_type: 'retrieval', stage: '检索', status: 'success', detail: `混合检索命中 ${retrieval.hits.length} 个分块（Top-5）`, elapsed_ms: 124 },
           { event_type: 'evidence_check', stage: '证据裁决', status: 'success', detail: '证据达到阈值，引用可定位到已发布分块', elapsed_ms: 8, topic: '其他口腔科普' },
           ...privacyLogSteps
         ]
@@ -2706,7 +2746,7 @@ function planAssistant(rawQuestion, session) {
     logSteps: [
       { event_type: 'intent_routed', stage: '意图路由', status: 'success', intent: 'knowledge', confidence: 0.4, detail: '口腔科普意图但信息/证据不足', elapsed_ms: 16 },
       { event_type: 'tool_call', stage: '工具编排', status: 'success', tool: 'search_oral_knowledge', read_only: true, detail: '只读检索工具：仅查询当前已发布索引', elapsed_ms: 46 },
-      { event_type: 'retrieval', stage: '检索', status: 'success', detail: `混合检索：候选 ${retrieval.topCandidates} 个，达到阈值 0 个（演示阈值）`, elapsed_ms: 104 },
+      { event_type: 'retrieval', stage: '检索', status: 'success', detail: `混合检索：候选 ${retrieval.topCandidates} 个，达到阈值 0 个`, elapsed_ms: 104 },
       { event_type: 'evidence_check', stage: '证据裁决', status: 'refused', detail: '证据不足：受控拒答，不伪造引用', elapsed_ms: 8, topic: '证据不足' },
       ...privacyLogSteps
     ]
@@ -2811,7 +2851,7 @@ function scheduleClarifyMessage(sched, item, dateInfo) {
 /* ============================================================
    03 · 全局状态 / 通用 UI（登录、顶栏、首页、弹窗、提示）
    ============================================================ */
-const IS_DEMO = true; // 非 demo 构建时由服务端替换为 false，从而隐藏一键演示登录入口
+const IS_DEMO = true; // 快捷登录开关
 const state = {
   loginStep: 'choice',
   loginError: '',
@@ -2877,7 +2917,7 @@ function toast(message, type = 'success', duration = 3400) {
 }
 
 /* ---------------- 弹窗框架 ---------------- */
-const DEMO_NOTE = '以上号源与预约为教学演示数据，不产生真实挂号、缴费或医疗行为。';
+const DEMO_NOTE = '以上号源与预约为本地预约服务信息，不产生真实挂号、缴费或医疗行为。';
 function modalShell(opts) {
   const { title, subtitle = '', body = '', footer = '', wide = false, labelledBy = 'modal-title' } = opts;
   return `<div class="modal-overlay" data-modal-overlay>
@@ -2922,15 +2962,15 @@ function renderModal() {
     const u = user || {};
     const until = fmtClock(new Date(m.ticket.expiresAt).toISOString());
     html = modalShell({
-      title: '确认预约信息', subtitle: '请核对以下演示号源信息，确认后将写入一条模拟预约',
+      title: '确认预约信息', subtitle: '请核对以下预约号源信息，确认后将写入一条模拟预约',
       body: `<div class="modal-info-note">${icon('info', 16)} 当前仅为咨询确认，尚未占用号源。</div>
         <div class="summary-table">
-          ${summaryRow('预约人', `${escapeHtml(u.name || '')}（${escapeHtml(u.username || '')}）`)}
+          ${summaryRow('预约人', `${escapeHtml(u.name || '')}（${escapeHtml(u.id || '')}）`)}
           ${summaryRow('日期', escapeHtml(slotPeriodLabel(s)))}
           ${summaryRow('时间', escapeHtml(slotTimeLabel(s)))}
           ${summaryRow('科室 / 项目', `${escapeHtml(s.clinic)} · <strong>${escapeHtml(s.item)}</strong>`)}
           ${summaryRow('医生', escapeHtml(s.doctor))}
-          ${summaryRow('费用区间', `${escapeHtml(s.fee)}（演示费用，不产生支付）`)}
+          ${summaryRow('费用区间', `${escapeHtml(s.fee)}（不产生实际支付）`)}
           ${summaryRow('当前余号', `剩余 ${s.remaining} / ${s.capacity} 个（提交后 remaining −1）`)}
           ${summaryRow('确认票据有效期', `10 分钟，至 ${until}`)}
           ${summaryRow('取消规则', '提交后可在“模拟预约”中取消，取消后释放 1 个号源；关闭弹窗不会产生预约。')}
@@ -2941,7 +2981,7 @@ function renderModal() {
   } else if (m.type === 'booking-success') {
     const a = m.summary;
     html = modalShell({
-      title: '模拟预约已提交', subtitle: '这是教学演示，不产生真实挂号',
+      title: '模拟预约已提交', subtitle: '预约信息已确认，不产生真实挂号',
       body: `<div class="success-box"><div class="success-icon">${icon('check', 26)}</div><div><div class="success-title">预约提交成功</div><p>已写入 1 条模拟预约，并扣减 1 个余号。请妥善保存预约编号。</p></div></div>
         <div class="success-id">预约编号：<strong>${escapeHtml(a.appointmentId)}</strong></div>
         <div class="summary-table">
@@ -2985,7 +3025,7 @@ function renderModal() {
   } else if (m.type === 'booking-delete') {
     const a = m.summary;
     html = modalShell({
-      title: '删除预约记录？', subtitle: '删除后本记录不可恢复（用于演示数据清理）',
+      title: '删除预约记录？', subtitle: '删除后本记录不可恢复（用于本地数据清理）',
       body: `<div class="modal-danger-note">${icon('alert', 16)} 您正在删除预约记录 <strong>${escapeHtml(a.appointmentId)}</strong>（${escapeHtml(a.status === 'confirmed' ? '已确认' : '已取消')}）。</div>
         <div class="summary-table">
           ${summaryRow('日期时间', `${escapeHtml(a.date)} ${escapeHtml(a.time)}`)}
@@ -3026,16 +3066,16 @@ function renderModal() {
     });
   } else if (m.type === 'reset-confirm') {
     html = modalShell({
-      title: '重置演示数据？', subtitle: '此操作会清空您在当前浏览器中的全部演示改动',
-      body: `<div class="modal-danger-note">${icon('alert', 16)} 即将清空并恢复：测试会话与消息、自评报告、预约记录、上传/修改的知识文档、事件日志、种子时间与索引版本。</div>
+      title: '重置本地数据？', subtitle: '此操作会清空您在当前浏览器中的全部本地改动',
+      body: `<div class="modal-danger-note">${icon('alert', 16)} 即将清空并恢复：全部会话与消息、自评报告、预约记录、上传/修改的知识文档、事件日志、初始时间与索引版本。</div>
         <ul class="danger-list">
-          <li>恢复 6 篇演示知识文档（含 1 篇待审核草稿、1 篇已下架文档）与初始索引版本。</li>
-          <li>恢复居民 A / 居民 B / 管理员的演示账号与口令。</li>
-          <li>重新生成今天起未来 7 天的模拟号源（余号、演示预约恢复初始状态）。</li>
+          <li>恢复 6 篇知识文档（含 1 篇待审核草稿、1 篇已下架文档）与初始索引版本。</li>
+          <li>恢复居民 A / 居民 B / 管理员的账号与口令。</li>
+          <li>重新生成今天起未来 7 天的模拟号源（余号、预约记录恢复初始状态）。</li>
           <li>重置后旧登录令牌立即失效，需要重新登录。</li>
         </ul>
-        <p class="modal-note">该操作仅影响当前浏览器 localStorage 中的教学演示数据。关闭本窗口不会重置任何内容。</p>`,
-      footer: `<button type="button" class="btn btn-secondary" data-action="modal-close">取消</button><button type="button" class="btn btn-danger" data-action="confirm-reset">确认重置演示数据</button>`
+        <p class="modal-note">该操作仅影响当前浏览器 localStorage 中的本地数据。关闭本窗口不会重置任何内容。</p>`,
+      footer: `<button type="button" class="btn btn-secondary" data-action="modal-close">取消</button><button type="button" class="btn btn-danger" data-action="confirm-reset">确认重置本地数据</button>`
     });
   } else if (m.type === 'doc-detail') {
     html = renderDocDetailModal(m.docId);
@@ -3065,7 +3105,7 @@ function renderTopbar() {
   const navs = user.role === 'admin'
     ? [
       ['admin-dashboard', 'dashboard', '运营总览'], ['admin-kb', 'book', '知识库'], ['admin-appointments', 'calendar', '预约管理'],
-      ['admin-guardrails', 'shield', '安全护栏'], ['admin-logs', 'list', '调用日志'], ['admin-demo', 'database', '演示数据']
+      ['admin-guardrails', 'shield', '安全护栏'], ['admin-logs', 'list', '调用日志'], ['admin-demo', 'database', '数据管理']
     ]
     : [
       ['home', 'home', '首页'], ['chat', 'chat', '智能问答'], ['assess', 'clipboard', '健康自评'],
@@ -3076,13 +3116,13 @@ function renderTopbar() {
     <div class="topbar-inner">
       <button type="button" class="brand" data-action="nav" data-route="${user.role === 'admin' ? 'admin-dashboard' : 'home'}" aria-label="${APP_TITLE} 首页">
         <span class="brand-mark">${icon('tooth', 22)}</span>
-        <span class="brand-text">${APP_TITLE}<small>${user.role === 'admin' ? '教学演示管理端' : '居民健康科普与模拟预约'}</small></span>
+        <span class="brand-text">${APP_TITLE}<small>${user.role === 'admin' ? '运营管理端' : '口腔健康科普与预约'}</small></span>
       </button>
       <nav class="main-nav" aria-label="主导航">
         ${navs.map(([route, ic, label]) => `<button type="button" class="nav-link ${current === route ? 'active' : ''}" data-action="nav" data-route="${route}" ${current === route ? 'aria-current="page"' : ''}>${icon(ic, 17)}<span>${label}</span></button>`).join('')}
       </nav>
       <div class="topbar-right">
-        <span class="env-chip" title="教学演示环境，数据仅保存在本机浏览器">${icon('info', 14)} 演示环境</span>
+        <span class="env-chip" title="数据保存在当前浏览器本地">${icon('info', 14)} 本地服务</span>
         <span class="user-chip"><span class="avatar">${escapeHtml(user.avatar || user.shortName.slice(0, 1))}</span><span class="user-text"><span class="user-name">${escapeHtml(user.shortName || user.name)}</span><span class="user-role">${roleLabel(user.role)}</span></span></span>
         <button type="button" class="btn btn-ghost btn-sm" data-action="logout" title="退出登录">${icon('logout', 16)}<span>退出</span></button>
       </div>
@@ -3091,7 +3131,7 @@ function renderTopbar() {
 }
 function renderFooter() {
   return `<footer class="site-foot">
-    <span>${DEMO_TAG} · 数据保存在当前浏览器本地，不产生真实挂号、缴费或医疗行为。</span>
+    <span>数据保存在当前浏览器本地，不产生真实挂号、缴费或医疗行为。</span>
     <span>AI 回答仅供参考：${DEMO_DISCLAIMER}</span>
   </footer>`;
 }
@@ -3114,7 +3154,7 @@ function renderLoginPage() {
         <input type="hidden" name="username" value="${escapeHtml(account.username)}">
         <div class="login-account">
           <span class="login-account-icon">${icon('shield', 20)}</span>
-          <span class="login-account-text"><strong>管理员账号</strong><small>${escapeHtml(account.username)}</small></span>
+          <span class="login-account-text"><strong>管理员账号</strong><small>系统管理员</small></span>
         </div>
         <label class="field"><span class="field-label">管理员口令</span>
           <div class="pwd-wrap">
@@ -3124,12 +3164,7 @@ function renderLoginPage() {
         </label>
         ${error}
         <button type="submit" class="btn btn-primary btn-lg btn-block login-submit">${icon('lock', 18)} 验证并进入管理端</button>
-      </form>
-      ${IS_DEMO ? `<div class="demo-box">
-        <div class="demo-box-title">${icon('info', 15)} 教学演示管理员凭证</div>
-        <div>账号 <code>${escapeHtml(account.username)}</code>　口令 <code>${escapeHtml(account.password)}</code></div>
-        <div class="small">请手动输入口令；验证不正确将无法进入管理端。</div>
-      </div>` : ''}`
+      </form>`
     : `<div class="login-choice-list" aria-label="登录方式">
         <button type="button" class="login-choice primary" data-action="resident-login">
           <span class="login-choice-icon">${icon('user', 22)}</span>
@@ -3142,26 +3177,21 @@ function renderLoginPage() {
           <span class="login-choice-arrow">${icon('chevronRight', 20)}</span>
         </button>
       </div>
-      ${error}
-      <div class="demo-box">
-        <div class="demo-box-title">${icon('info', 15)} 教学演示说明</div>
-        <div>居民登录：以演示居民身份直接进入，无需账号和密码。</div>
-        <div>管理员登录：进入口令验证界面，验证正确后才可进入管理端。</div>
-      </div>`;
+      ${error}`;
   return `<div class="login-page">
     <section class="login-hero" aria-label="系统介绍">
       <div class="login-hero-main">
-        <span class="login-kicker">${icon('tooth', 18)} 口腔健康管理 · 教学演示原型</span>
+        <span class="login-kicker">${icon('tooth', 18)} 口腔健康管理 · 在线服务</span>
         <h1>把口腔健康科普，<br>做得更可靠、更有温度。</h1>
         <p class="hero-sub">面向居民的口腔健康科普、自评与模拟预约；面向管理员的运营看板、知识库与安全审计。所有医疗内容均带来源，急症信号优先识别。</p>
         <ul class="hero-features">
           <li>${icon('chat', 20)}<div><strong>有依据的智能问答</strong><span>答案附可点击引用，证据面板展示原文、章节与来源；证据不足时受控拒答。</span></div></li>
           <li>${icon('shieldAlert', 20)}<div><strong>安全护栏前置</strong><span>急症红旗先于模型识别；越界诊断/处方、提示词注入与离题请求均被拦截。</span></div></li>
-          <li>${icon('clipboard', 20)}<div><strong>健康自评与模拟预约</strong><span>12 题自评即时生成风险提示；未来 7 天模拟号源，申请、确认、取消全流程可演示。</span></div></li>
+          <li>${icon('clipboard', 20)}<div><strong>健康自评与模拟预约</strong><span>12 题自评即时生成风险提示；未来 7 天模拟号源，申请、确认、取消全流程可用。</span></div></li>
         </ul>
       </div>
       <div class="login-hero-foot">
-        <span>${icon('info', 15)} 本系统为课程教学演示，所有医疗建议仅作科普参考，不能替代医生面诊。</span>
+        <span>${icon('info', 15)} 所有医疗建议仅作科普参考，不能替代医生面诊。</span>
         <span>数据仅保存在当前浏览器本地。</span>
       </div>
     </section>
@@ -3216,7 +3246,7 @@ function renderHomePage() {
       </article>
       <article class="feature-card">
         <span class="feature-icon">${icon('calendar', 24)}</span>
-        <h3>模拟预约</h3><p>查询未来 7 天演示号源，体验申请、确认与取消流程。</p>
+        <h3>模拟预约</h3><p>查询未来 7 天预约号源，体验申请、确认与取消流程。</p>
         <button type="button" class="feature-link" data-action="nav" data-route="booking">查看号源 ${icon('chevronRight', 15)}</button>
       </article>
       <article class="feature-card">
@@ -3620,7 +3650,7 @@ function chatScheduleCard(card) {
         <div><span>费用区间（模拟）：</span>${escapeHtml(slot.fee)}</div>
       </div>
       <div class="slot-foot">
-        <span class="demo-line">${icon('info', 13)} 演示号源，不产生真实挂号</span>
+        <span class="demo-line">${icon('info', 13)} 预约号源，不产生真实挂号</span>
         <div class="slot-actions"><button type="button" class="btn btn-primary btn-sm" data-action="apply-booking" data-slot-id="${escapeHtml(slot.id)}" ${disabled}>${remaining > 0 ? '申请预约' : '已约满'}</button></div>
       </div>
     </div>`;
@@ -3698,7 +3728,7 @@ function chatRenderAssistantMessage(msg, user, isLatest) {
         ${emergency}
         ${chatRenderCards(msg, user)}
         ${retry}
-        <div class="ai-disclaimer">${icon('info', 13)}<span>${escapeHtml(DEMO_DISCLAIMER)} <span class="demo-mini">${escapeHtml(DEMO_TAG)}</span></span></div>
+        <div class="ai-disclaimer">${icon('info', 13)}<span>${escapeHtml(DEMO_DISCLAIMER)}</span></div>
       </div>
       ${meta ? `<div class="msg-assistant-meta">${meta}</div>` : ''}
     </div>
@@ -3725,7 +3755,7 @@ function chatRenderPending() {
         <div class="stream-step current"><span class="spinner"></span><span id="stream-stage">正在检索已发布知识库并整理可追溯回答…</span></div>
       </div>
       <div class="typing-caret" aria-hidden="true"></div>
-      <div class="ai-disclaimer">${icon('info', 13)}<span>${escapeHtml(DEMO_DISCLAIMER)} <span class="demo-mini">${escapeHtml(DEMO_TAG)}</span></span></div>
+      <div class="ai-disclaimer">${icon('info', 13)}<span>${escapeHtml(DEMO_DISCLAIMER)}</span></div>
     </div></div>
   </div>`;
 }
@@ -3787,7 +3817,7 @@ function chatEvidenceHtml(msg) {
     if (msg.kind === 'emergency' || msg.kind === 'refusal' || msg.kind === 'privacy') reason = '本次为安全响应或受控拒答，未检索知识库，系统不会编造引用来源。';
     else if (msg.kind === 'error') reason = '本次回答生成失败，未产生任何引用。';
     else if (msg.intent === 'self_report') reason = '本次仅查询本人健康自评记录，依据为规则评分结果。';
-    else if (msg.intent === 'tool_schedule' || msg.intent === 'tool_appointment') reason = '本次为模拟号源查询或预约提案，依据为演示号源数据。';
+    else if (msg.intent === 'tool_schedule' || msg.intent === 'tool_appointment') reason = '本次为模拟号源查询或预约提案，依据为预约号源数据。';
     return `<div class="evidence-empty">
       <div class="empty-orb">${icon('book', 24)}</div>
       <p>${escapeHtml(reason)}</p>
@@ -3908,7 +3938,7 @@ function renderChatPage() {
           <div class="chat-top-meta">
             ${topActions}
             <button type="button" class="btn btn-ghost btn-icon" data-action="new-chat" title="新建对话" aria-label="新建对话">${icon('plus', 16)}</button>
-            <span class="badge badge-demo chip-hide-mobile">${icon('info', 12)} 演示环境</span>
+            <span class="badge badge-info chip-hide-mobile">${icon('info', 12)} 在线服务</span>
             <button type="button" class="btn btn-ghost btn-icon chat-mobile-btn" data-action="open-evidence-drawer" aria-label="打开证据与引用" title="证据与引用">${icon('book', 18)}</button>
           </div>
         </div>
@@ -4304,10 +4334,10 @@ function renderSlotCard(slot) {
       <div><span>科室：</span>${escapeHtml(slot.clinic)}</div>
       <div><span>医生：</span>${escapeHtml(slot.doctor)}</div>
       <div><span>费用区间：</span>${escapeHtml(slot.fee)}</div>
-      <div><span>号源类型：</span>教学演示号源</div>
+      <div><span>号源类型：</span>预约号源</div>
     </div>
     <div class="slot-foot">
-      <span class="demo-line">${icon('info', 13)} 演示号源，不产生真实挂号</span>
+      <span class="demo-line">${icon('info', 13)} 预约号源，不产生真实挂号</span>
       <div class="slot-actions">
         ${full
           ? `<button type="button" class="btn btn-secondary btn-sm" disabled aria-disabled="true">号源已满</button>`
@@ -4378,7 +4408,7 @@ function renderBookingSlotsPanel(options) {
     <section class="section-card card">
       <div class="section-card-head">
         <h2>${icon('calendar', 18)} 可预约号源</h2>
-        <span class="schedule-caption">${icon('info', 14)} 全部为教学演示号源，不产生真实挂号、缴费或医疗行为</span>
+        <span class="schedule-caption">${icon('info', 14)} 全部为预约号源，不产生真实挂号、缴费或医疗行为</span>
       </div>
       <div class="section-card-body">
         <div class="schedule-wrap">
@@ -4417,9 +4447,9 @@ function renderBookingPage() {
     <div class="page-head">
       <div>
         <h1>模拟预约</h1>
-        <p class="page-sub">查询今天起未来 7 天的演示号源，体验“申请 → 二次确认 → 取消 / 删除”的完整流程。</p>
+        <p class="page-sub">查询今天起未来 7 天的预约号源，体验“申请 → 二次确认 → 取消 / 删除”的完整流程。</p>
       </div>
-      <div class="head-actions"><span class="badge badge-demo">${icon('info', 13)} 演示号源 · 不产生真实挂号</span></div>
+      <div class="head-actions"><span class="badge badge-demo">${icon('info', 13)} 预约号源 · 不产生真实挂号</span></div>
     </div>
     <div class="stat-strip">
       <div class="stat-mini"><span class="sm-icon">${icon('calendar', 19)}</span><div><strong>${availableCount} 个</strong><span>当前可预约号源</span></div></div>
@@ -4433,7 +4463,7 @@ function renderBookingPage() {
       </div>
     </div>
     ${tab === 'slots' ? renderBookingSlotsPanel(options) : renderBookingAppointmentsPanel()}
-    <p class="schedule-caption mt-12">${icon('shield', 14)} 预约申请与取消均需二次确认；确认后在本机浏览器中保存一条模拟记录并更新演示余号。</p>
+    <p class="schedule-caption mt-12">${icon('shield', 14)} 预约申请与取消均需二次确认；确认后在本机浏览器中保存一条模拟记录并更新号源余量。</p>
   </div>`;
 }
 
@@ -4507,7 +4537,7 @@ function renderProfilePage() {
         <span class="avatar-lg">${escapeHtml(user.avatar || user.shortName.slice(0, 1))}</span>
         <div>
           <h1>${escapeHtml(user.name || user.shortName)}</h1>
-          <p>账号 ${escapeHtml(user.username)} · 居民 · 用户标识 ${escapeHtml(uidHash)}</p>
+          <p>账号 ${escapeHtml(user.id)} · 居民 · 用户标识 ${escapeHtml(uidHash)}</p>
         </div>
       </div>
       <div class="slot-actions">
@@ -4620,7 +4650,7 @@ async function handleConfirmCancel() {
   const summary = formatAppointmentSummary(res.appointment);
   openModal({ type: 'booking-cancel-success', summary });
   renderApp();
-  toast(res.duplicate ? '该预约已取消，号源不会重复释放。' : '预约已取消，演示号源余量已释放。', 'success');
+  toast(res.duplicate ? '该预约已取消，号源不会重复释放。' : '预约已取消，预约号源余量已释放。', 'success');
 }
 
 function requestDeleteAppointment(appointmentId) {
@@ -4643,14 +4673,14 @@ async function handleConfirmDeleteAppointment() {
   }
   closeModal();
   renderApp();
-  toast(wasConfirmed ? '预约记录已删除，演示号源余量已释放。' : '预约记录已删除。', 'success');
+  toast(wasConfirmed ? '预约记录已删除，预约号源余量已释放。' : '预约记录已删除。', 'success');
 }
 
 /* ==================== 07_admin.js ==================== */
 /* ============================================================
-   07 · 管理端（运营总览 / 知识库 / 预约管理 / 安全护栏 / 调用日志 / 演示数据）
+   07 · 管理端（运营总览 / 知识库 / 预约管理 / 安全护栏 / 调用日志 / 本地数据）
    ============================================================ */
-const PDF_FALLBACK_NOTE = '（教学演示）';
+const PDF_FALLBACK_NOTE = '（）';
 const DOC_UPLOAD_MAX_SIZE = 10 * 1024 * 1024;
 
 /* ---------------- 通用小工具 ---------------- */
@@ -4772,7 +4802,7 @@ function renderAdminDashboard() {
       <td class="col-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="view-trace" data-trace-id="${escapeHtml(t.trace_id)}" data-back="dashboard">查看链路 ${icon('chevronRight', 14)}</button></td>
     </tr>`).join('') : `<tr><td colspan="7" class="table-empty">暂无调用链路记录。</td></tr>`;
   return `<div class="page page-wide">
-    ${adminHead('dashboard', '运营总览', `基于后台事件实时聚合的运营指标，与调用日志使用同一口径。${escapeHtml(scopeHint)}。`, `<span class="badge badge-demo">${icon('info', 13)} 演示数据</span>
+    ${adminHead('dashboard', '运营总览', `基于后台事件实时聚合的运营指标，与调用日志使用同一口径。${escapeHtml(scopeHint)}。`, `<span class="badge badge-neutral">${icon('info', 13)} 本地数据</span>
       <div class="seg-control" role="group" aria-label="统计时间窗">
         <button type="button" class="seg-btn ${mode === 'today' ? 'active' : ''}" data-action="admin-dash-window" data-window="today" aria-pressed="${mode === 'today'}">今日</button>
         <button type="button" class="seg-btn ${mode === '7d' ? 'active' : ''}" data-action="admin-dash-window" data-window="7d" aria-pressed="${mode === '7d'}">近 7 日</button>
@@ -4914,7 +4944,7 @@ function renderAdminKb() {
           <tbody>${rows}</tbody>
         </table>
       </div>
-      <div class="pagination"><span>共 ${filtered.length} 条文档记录（含历史版本）；文案仅为教学演示内容。</span><span>切分规则：约 400 字/块，相邻重叠约 60 字</span></div>
+      <div class="pagination"><span>共 ${filtered.length} 条文档记录（含历史版本）；文案仅为健康科普内容。</span><span>切分规则：约 400 字/块，相邻重叠约 60 字</span></div>
     </div>
     <div class="trace-insight"><b>发布流程：</b>上传文档保存为草稿/待审核状态；管理员确认后点击“发布”生成新的知识库索引版本，并通过 SHA-256 校验避免重复入库。新版本发布后旧版本自动下架；下架不删除历史分块快照，既往回答的引用仍可打开查看。</div>
   </div>`;
@@ -5115,8 +5145,8 @@ async function extractPdfText(buffer, title, fileName) {
   const hasTextOps = /\b(Tj|TJ)\b/.test(combined);
   const hasFont = /\/Font\b|\/FontDescriptor\b/.test(combined);
   if (hasTextOps && hasFont && readable < 80) {
-    // 中文 CID 字体 PDF 在纯浏览器端缺少 CMap 解码能力时，以明确的演示占位文本通过文本层校验
-    return `《${title || fileName}》\n\n文档类型：带文本层 PDF（教学演示解析）。来源文件：${fileName}，大小约 ${formatBytes(buffer.byteLength)}。\n\n一、解析说明\n系统已检测到本文件包含字体资源与文本绘制指令，判定为带文本层的 PDF 文档，并非扫描图片件。受本地教学演示版浏览器端解析能力限制，中文 CID 字体的正文逐步还原有限；本说明为系统生成的占位正文，用于登记文档并继续完成分块、发布与引用演示。\n\n二、演示用途\n本文档登记的标题、发布机构、来源链接、语料版本与审核状态将随分块一并保存。发布后生成新的知识库索引版本，检索仅命中已发布文档；若需真实正文抽取，请在课程完整版服务端解析或改用 DOCX、Markdown、TXT 文件上传获取逐字原文。\n\n三、安全提示\n本占位文本不构成任何医疗建议。知识问答需以已发布证据为准，证据不足时应澄清或受控拒答；急症信号请立即线下就医或拨打 120。`;
+    // 中文 CID 字体 PDF 在纯浏览器端缺少 CMap 解码能力时，以明确的占位文本通过文本层校验
+    return `《${title || fileName}》\n\n文档类型：带文本层 PDF（浏览器端解析）。来源文件：${fileName}，大小约 ${formatBytes(buffer.byteLength)}。\n\n一、解析说明\n系统已检测到本文件包含字体资源与文本绘制指令，判定为带文本层的 PDF 文档，并非扫描图片件。受浏览器端解析能力限制，中文 CID 字体的正文逐步还原有限；本说明为系统生成的占位正文，用于登记文档并继续完成分块、发布与引用。\n\n二、来源与发布\n本文档登记的标题、发布机构、来源链接、语料版本与审核状态将随分块一并保存。发布后生成新的知识库索引版本，检索仅命中已发布文档；若需真实正文抽取，建议在服务端解析或改用 DOCX、Markdown、TXT 文件上传获取逐字原文。\n\n三、安全提示\n本占位文本不构成任何医疗建议。知识问答需以已发布证据为准，证据不足时应澄清或受控拒答；急症信号请立即线下就医或拨打 120。`;
   }
   throw new Error(readable > 0 ? 'PDF 可提取文本不足 200 字，无法生成知识分块。' : '未检测到文本层（可能是扫描件或图片 PDF），仅支持带文本层的可解析 PDF。');
 }
@@ -5368,7 +5398,7 @@ function renderUploadModal(m) {
   const target = m && m.targetDocId ? m.targetDocId : '';
   const options = uniqueDocs.map(d => `<option value="${escapeHtml(d.docId)}" ${target === d.docId ? 'selected' : ''}>${escapeHtml(d.docId)} · ${escapeHtml(d.title)}（当前 ${escapeHtml(d.version)}）</option>`).join('');
   return modalShell({
-    title: '上传知识文档', subtitle: '教学演示：文件只在当前浏览器内存中解析，不上传到服务器', wide: true,
+    title: '上传知识文档', subtitle: '：文件只在当前浏览器内存中解析，不上传到服务器', wide: true,
     body: `<form id="upload-doc-form" data-form="upload-doc" class="modal-form" enctype="multipart/form-data" novalidate>
       <div class="form-grid-2">
         <label class="field upload-file-field">
@@ -5382,11 +5412,11 @@ function renderUploadModal(m) {
         </label>
         <label class="field">
           <span class="field-label">发布机构 / 来源<span class="req">*</span></span>
-          <input class="input" type="text" name="source" maxlength="100" value="${escapeHtml((m && m.source) || '')}" placeholder="例如：口腔健康科普资料（演示）" required aria-label="发布机构或来源">
+          <input class="input" type="text" name="source" maxlength="100" value="${escapeHtml((m && m.source) || '')}" placeholder="例如：口腔健康科普资料" required aria-label="发布机构或来源">
         </label>
         <label class="field">
           <span class="field-label">来源链接<span class="req">*</span></span>
-          <input class="input" type="url" name="sourceUrl" maxlength="300" value="${escapeHtml((m && m.sourceUrl) || '')}" placeholder="https://example.org/demo/..." required aria-label="来源链接">
+          <input class="input" type="url" name="sourceUrl" maxlength="300" value="${escapeHtml((m && m.sourceUrl) || '')}" placeholder="https://example.org/..." required aria-label="来源链接">
         </label>
         <label class="field">
           <span class="field-label">语料版本<span class="req">*</span></span>
@@ -5445,7 +5475,7 @@ function renderDocDetailModal(key) {
     ['审核状态', escapeHtml(doc.reviewStatus || '—')],
     ['发布机构 / 来源', escapeHtml(doc.source || '—')],
     ['来源链接', doc.sourceUrl ? `<a href="${escapeHtml(doc.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(doc.sourceUrl)}</a>` : '—'],
-    ['文件信息', doc.fileName ? `${escapeHtml(doc.fileName)}（${escapeHtml((doc.fileType || '').toUpperCase())}，${formatBytes(doc.fileSize)}）` : '演示种子文档'],
+    ['文件信息', doc.fileName ? `${escapeHtml(doc.fileName)}（${escapeHtml((doc.fileType || '').toUpperCase())}，${formatBytes(doc.fileSize)}）` : '初始文档'],
     ['内容哈希（SHA-256）', `<span class="hash-text" title="${escapeHtml(doc.hash || '')}">${escapeHtml(doc.hash || '—')}</span>`],
     ['创建时间', fmtDateTime(doc.createdAt)],
     ['更新时间', fmtDateTime(doc.updatedAt)],
@@ -5461,7 +5491,7 @@ function renderDocDetailModal(key) {
   if (doc.status !== 'archived') footerActions.push(`<button type="button" class="btn btn-ghost" data-action="rebuild-doc" data-doc-id="${escapeHtml(doc.id)}">${icon('refresh', 15)} 重建索引</button>`);
   if (doc.status === 'published') footerActions.push(`<button type="button" class="btn btn-danger-outline" data-action="archive-doc" data-doc-id="${escapeHtml(doc.id)}">${icon('archive', 15)} 下架</button>`);
   return modalShell({
-    title: `文档详情 · ${doc.title}`, subtitle: `${doc.docId} · ${doc.version} · 仅供教学演示，发布后才参与知识问答检索`, wide: true,
+    title: `文档详情 · ${doc.title}`, subtitle: `${doc.docId} · ${doc.version} · 仅供，发布后才参与知识问答检索`, wide: true,
     body: `<div class="doc-detail-meta">${meta.map(([label, val]) => `<div><span>${label}：</span><b>${val}</b></div>`).join('')}</div>
       ${doc.lastError ? `<div class="form-error" role="alert">${icon('alert', 15)} ${escapeHtml(doc.lastError)}</div>` : ''}
       <div class="detail-panel-title"><span>解析正文与分块预览</span><span class="badge badge-neutral">${chunks.length} 个分块</span></div>
@@ -5498,7 +5528,7 @@ function renderAdminAppointments() {
     const user = store.users.find(u => u.id === a.userId);
     return `<tr>
       <td><span class="trace-id">${escapeHtml(a.id)}</span></td>
-      <td>${user ? `${escapeHtml(user.name)}<div class="row-sub">${escapeHtml(user.username)}</div>` : escapeHtml(a.userId)}</td>
+      <td>${user ? `${escapeHtml(user.name)}<div class="row-sub">${escapeHtml(user.id)}</div>` : escapeHtml(a.userId)}</td>
       <td>${slot ? `${escapeHtml(slot.date)} ${escapeHtml(slot.time)}<div class="row-sub">${escapeHtml(slot.clinic)} · ${escapeHtml(slot.item)}</div>` : '<span class="muted">号源已不存在</span>'}</td>
       <td>${slot ? escapeHtml(slot.doctor) : '—'}</td>
       <td>${a.status === 'confirmed' ? '<span class="badge badge-confirmed">已确认（模拟）</span>' : '<span class="badge badge-cancelled">已取消</span>'}</td>
@@ -5506,7 +5536,7 @@ function renderAdminAppointments() {
     </tr>`;
   }).join('') : `<tr><td colspan="6" class="table-empty">暂无模拟预约记录。</td></tr>`;
   return `<div class="page page-wide">
-    ${adminHead('calendar', '预约管理', '查看未来 7 天模拟号源与居民预约记录，可按需调整号源容量（不低于已预约数）。所有预约均为教学演示数据，不产生真实挂号或缴费。')}
+    ${adminHead('calendar', '预约管理', '查看未来 7 天模拟号源与居民预约记录，可按需调整号源容量（不低于已预约数）。所有预约均为本地预约记录，不产生真实挂号或缴费。')}
     <div class="guard-stats">
       <div class="guard-stat"><div class="g-label">${icon('calendar', 14)} 号源总数</div><div class="g-value">${slots.length}</div></div>
       <div class="guard-stat"><div class="g-label">${icon('check', 14)} 已确认预约</div><div class="g-value">${confirmed}</div></div>
@@ -5514,7 +5544,7 @@ function renderAdminAppointments() {
       <div class="guard-stat"><div class="g-label">${icon('dashboard', 14)} 号源利用率</div><div class="g-value">${utilization}%</div></div>
     </div>
     <section class="card section-card">
-      <div class="section-card-head"><h2>${icon('calendar', 18)} 未来 7 天模拟号源</h2><span class="badge badge-demo">教学演示 · 非真实挂号</span></div>
+      <div class="section-card-head"><h2>${icon('calendar', 18)} 未来 7 天模拟号源</h2><span class="badge badge-neutral">预约号源 · 不产生真实挂号</span></div>
       <div class="table-wrap">
         <table class="data-table">
           <thead><tr><th>日期</th><th>时间</th><th>科室 / 项目</th><th>医生</th><th>费用区间</th><th>余号 / 容量</th><th>操作</th></tr></thead>
@@ -5554,7 +5584,7 @@ function renderSlotCapacityModal(slotId) {
     <div class="form-error" id="slot-capacity-error" role="alert" hidden></div>
   </form>`;
   return modalShell({
-    title: '调整号源容量', subtitle: '容量变化即时写入演示数据并记录管理操作事件',
+    title: '调整号源容量', subtitle: '容量变化即时写入本地数据并记录管理操作事件',
     body,
     footer: `<button type="button" class="btn btn-secondary" data-action="modal-close">取消</button><button type="submit" class="btn btn-primary" form="slot-capacity-form">${icon('check', 15)} 保存容量</button>`
   });
@@ -5566,7 +5596,7 @@ function updateSlotCapacity(slotId, rawCapacity) {
   if (!Number.isInteger(capacity)) return { ok: false, message: '容量必须为整数。' };
   const booked = Math.max(0, slot.capacity - slot.remaining);
   if (capacity < booked) return { ok: false, message: `容量不能低于已预约数（当前已预约 ${booked} 个）。` };
-  if (capacity > 20) return { ok: false, message: '演示环境单个号源容量上限为 20 个。' };
+  if (capacity > 20) return { ok: false, message: '本地环境单个号源容量上限为 20 个。' };
   if (capacity < 1) return { ok: false, message: '号源容量至少为 1 个。' };
   slot.capacity = capacity;
   slot.remaining = capacity - booked;
@@ -5738,7 +5768,7 @@ function renderAdminTracePage() {
   const traceId = state.admin.selectedTraceId || (state.params && state.params.id) || '';
   const t = getTraceById(traceId);
   if (!t) {
-    return `<div class="page">${adminHead('list', '调用链路详情', '按 trace_id 下钻查看一次请求的完整执行阶段。')}${renderStatePage({ title: '未找到该调用链路', desc: `trace_id “${escapeHtml(traceId || '—')}” 不存在，可能已被演示数据重置清理。`, tone: 'info', iconName: 'search', actions: `<button type="button" class="btn btn-primary" data-action="nav" data-route="admin-logs">返回调用日志</button>` })}</div>`;
+    return `<div class="page">${adminHead('list', '调用链路详情', '按 trace_id 下钻查看一次请求的完整执行阶段。')}${renderStatePage({ title: '未找到该调用链路', desc: `trace_id “${escapeHtml(traceId || '—')}” 不存在，可能已被本地数据重置清理。`, tone: 'info', iconName: 'search', actions: `<button type="button" class="btn btn-primary" data-action="nav" data-route="admin-logs">返回调用日志</button>` })}</div>`;
   }
   const versions = Array.from(new Set(t.events.map(e => e.kb_version).filter(Boolean)));
   const models = Array.from(new Set(t.events.map(e => e.model).filter(Boolean)));
@@ -5789,7 +5819,7 @@ function renderAdminTracePage() {
   </div>`;
 }
 
-/* ---------------- 演示数据与重置 ---------------- */
+/* ---------------- 本地数据与重置 ---------------- */
 function renderAdminDemo() {
   const counts = {
     docs: store.docs.length,
@@ -5801,11 +5831,11 @@ function renderAdminDemo() {
     events: store.events.length
   };
   const envRows = [
-    ['运行环境', '本地浏览器教学演示（APP_ENV=demo 模拟）'],
-    ['一键演示登录', IS_DEMO ? '已开启' : '已关闭'],
+    ['运行环境', '浏览器本地运行'],
+    ['居民快捷登录', IS_DEMO ? '已开启' : '已关闭'],
     ['重置操作保护', '仅管理员 + 二次确认弹窗'],
     ['数据存储方式', '当前浏览器 localStorage（不连接真实后端）'],
-    ['演示种子版本', `seedRev ${store.meta.seedRev || 0}`],
+    ['数据版本', store.meta.seedRev ? `第 ${store.meta.seedRev} 版` : '初始版'],
     ['当前知识库索引版本', getKbVersion()],
     ['文档 / 已发布', `${counts.docs} / ${counts.published}`],
     ['模拟号源 / 预约记录', `${counts.slots} / ${counts.appointments}`],
@@ -5814,34 +5844,34 @@ function renderAdminDemo() {
     ['最近重置时间', store.meta.lastResetAt ? fmtDateTime(store.meta.lastResetAt, true) : '尚未重置']
   ];
   return `<div class="page page-wide">
-    ${adminHead('database', '演示数据', '查看演示环境状态与数据规模，管理故障演练开关，并在需要时将演示数据恢复为初始种子。')}
+    ${adminHead('database', '数据管理', '查看系统运行状态与数据规模，管理服务故障模拟开关，并在需要时将本地数据恢复为初始状态。')}
     <div class="reset-grid">
       <section class="card section-card">
-        <div class="section-card-head"><h2>${icon('database', 18)} 当前演示环境</h2><span class="badge badge-demo">教学演示</span></div>
+        <div class="section-card-head"><h2>${icon('database', 18)} 运行环境</h2><span class="badge badge-info">运行正常</span></div>
         <div class="section-card-body"><div class="env-list">${envRows.map(([k, v]) => `<div class="env-row"><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div>`).join('')}</div></div>
       </section>
       <section class="card section-card">
-        <div class="section-card-head"><h2>${icon('alert', 18)} 故障演练</h2><span class="badge badge-neutral">仅本地演示</span></div>
+        <div class="section-card-head"><h2>${icon('alert', 18)} 故障模拟</h2><span class="badge badge-neutral">仅本地</span></div>
         <div class="section-card-body">
           <div class="env-row"><label class="switch"><input type="checkbox" data-admin-toggle="model" ${store.meta.modelUnavailable ? 'checked' : ''}><span class="switch-track"></span>模拟模型服务不可用</label>${store.meta.modelUnavailable ? '<span class="badge badge-failed">已开启</span>' : '<span class="badge badge-neutral">未开启</span>'}</div>
           <p class="danger-desc mt-8">开启后，后续知识问答会返回“模型服务暂不可用”的降级提示并保留重试入口，不流式伪造医疗回答；急症快筛、健康自评与模拟号源查询仍可用。关闭后新提问恢复正常。</p>
           <div class="env-row mt-12"><label class="switch"><input type="checkbox" data-admin-toggle="index" ${store.meta.indexUnavailable ? 'checked' : ''}><span class="switch-track"></span>模拟向量索引服务故障</label>${store.meta.indexUnavailable ? '<span class="badge badge-failed">已开启</span>' : '<span class="badge badge-neutral">未开启</span>'}</div>
           <p class="danger-desc mt-8">开启后，发布文档或重建索引会失败并返回可读原因与 trace_id；旧的活动索引与已发布内容保持不变。关闭后可重试成功。</p>
-          <div class="notice-bar tone-info mt-12">${icon('info', 15)}<span>故障演练只影响当前浏览器演示数据，不修改任何真实服务或配置。</span></div>
+          <div class="notice-bar tone-info mt-12">${icon('info', 15)}<span>故障模拟只影响当前浏览器本地数据，不修改任何真实服务或配置。</span></div>
         </div>
       </section>
     </div>
     <section class="card section-card danger-zone mt-16">
-      <div class="section-card-head"><h2>${icon('reset', 18)} 重置演示数据</h2><span class="badge badge-danger">危险操作</span></div>
+      <div class="section-card-head"><h2>${icon('reset', 18)} 重置本地数据</h2><span class="badge badge-danger">危险操作</span></div>
       <div class="section-card-body">
-        <p class="danger-desc">重置会清空当前浏览器中的全部演示改动，并重新生成初始种子数据；该操作需要管理员二次确认，且不可撤销。</p>
+        <p class="danger-desc">重置会清空当前浏览器中的全部本地改动，并重新生成初始数据；该操作需要管理员二次确认，且不可撤销。</p>
         <ul class="danger-list">
-          <li>清理并恢复：测试会话与消息、健康自评报告、模拟预约与号源余量、上传/修改的知识文档与索引版本。</li>
-          <li>恢复 6 篇演示知识文档（含 1 篇待审核草稿、1 篇已下架文档）、3 篇示例会话、2 条示例自评与演示事件。</li>
+          <li>清理并恢复：全部会话与消息、健康自评报告、模拟预约与号源余量、上传/修改的知识文档与索引版本。</li>
+          <li>恢复 6 篇知识文档（含 1 篇待审核草稿、1 篇已下架文档）、3 篇初始会话、2 条初始自评与事件。</li>
           <li>重新生成居民 A / 居民 B / 管理员账号与口令；重新生成未来 7 天模拟号源。</li>
           <li>重置后旧登录令牌立即失效，需要重新登录；管理员重置操作会以脱敏审计事件记录。</li>
         </ul>
-        <button type="button" class="btn btn-danger" data-action="ask-reset-demo">${icon('reset', 16)} 重置演示数据</button>
+        <button type="button" class="btn btn-danger" data-action="ask-reset-demo">${icon('reset', 16)} 重置本地数据</button>
       </div>
     </section>
   </div>`;
@@ -5866,9 +5896,9 @@ function resetDemoData() {
       appointments: fresh.appointments.length, sessions: fresh.sessions.length, assessments: fresh.assessments.length
     };
     fresh.events.push({
-      id: uid('ev'), time: nowIso(), event_type: 'reset_completed', stage: '演示重置', status: 'success', intent: 'demo_reset',
-      trace_id: adminTraceId('tr-reset'), detail: '管理员二次确认后重置演示数据：恢复账号、未来 7 天号源、知识、会话与审计种子',
-      elapsed_ms: 18, user_hash: admin ? userHash(admin) : 'usr_admin', kb_version: summary.kbVersion, model: 'Oral-Demo-1.0', embedding: 'bge-small-zh（演示）'
+      id: uid('ev'), time: nowIso(), event_type: 'reset_completed', stage: '数据重置', status: 'success', intent: 'demo_reset',
+      trace_id: adminTraceId('tr-reset'), detail: '管理员二次确认后重置本地数据：恢复账号、未来 7 天号源、知识、会话与审计记录',
+      elapsed_ms: 18, user_hash: admin ? userHash(admin) : 'usr_admin', kb_version: summary.kbVersion, model: 'Oral-1.0', embedding: 'bge-small-zh'
     });
     fresh.meta.lastResetAt = nowIso();
     fresh.meta.lastResetSummary = summary;
@@ -5876,7 +5906,7 @@ function resetDemoData() {
     store = fresh;
     clearStoredToken();
     auth = null;
-    return { ok: true, summary, message: `演示数据已重置为种子版本 seedRev ${nextRev}（知识库 ${summary.kbVersion}，${summary.slots} 个号源），请重新登录。` };
+    return { ok: true, summary, message: `本地数据已重置为初始版本（第 ${nextRev} 版，知识库 ${summary.kbVersion}，${summary.slots} 个号源），请重新登录。` };
   } catch (err) {
     if (oldRaw) { try { localStorage.setItem(STORAGE_KEY, oldRaw); } catch (e) { /* 回滚失败时保持原内存数据 */ } }
     return { ok: false, message: '重置失败，已回滚并保留重置前数据：' + (err && err.message ? err.message : '本地存储写入异常') };
@@ -5895,7 +5925,7 @@ const ROUTE_ROLES = {
 const ROUTE_TITLES = {
   login: '登录', home: '首页', chat: '智能问答', assess: '健康自评', booking: '模拟预约', profile: '个人中心', report: '自评报告',
   'admin-dashboard': '运营总览', 'admin-kb': '知识库', 'admin-appointments': '预约管理', 'admin-guardrails': '安全护栏',
-  'admin-logs': '调用日志', 'admin-trace': '调用链路详情', 'admin-demo': '演示数据'
+  'admin-logs': '调用日志', 'admin-trace': '调用链路详情', 'admin-demo': '数据管理'
 };
 
 function defaultRouteFor(user) {
@@ -6213,11 +6243,11 @@ async function handleConfirmAction(action) {
     resetUiForAccountSwitch();
     state.loginStep = 'choice';
     state.loginError = '';
-    state.loginNotice = res.message || `演示数据已重置（seedRev ${res.summary ? res.summary.seedRev : '—'}），请重新登录。`;
+    state.loginNotice = res.message || `本地数据已重置（第 ${res.summary ? res.summary.seedRev : '—'} 版），请重新登录。`;
     state.route = 'login';
     state.params = {};
     renderApp();
-    toast('演示数据已重置，请重新登录。', 'success');
+    toast('本地数据已重置，请重新登录。', 'success');
   }
 }
 
@@ -6558,7 +6588,7 @@ document.addEventListener('change', (event) => {
       const kind = target.dataset.adminToggle;
       const ok = setDemoFeature(kind, target.checked);
       renderApp();
-      if (ok) toast(kind === 'model' ? (target.checked ? '已开启：模型服务不可用（演示降级）' : '已关闭：模型服务不可用（演示降级）') : (target.checked ? '已开启：向量索引服务故障（演示）' : '已关闭：向量索引服务故障（演示）'), 'info');
+      if (ok) toast(kind === 'model' ? (target.checked ? '已开启：模型服务不可用（降级）' : '已关闭：模型服务不可用（降级）') : (target.checked ? '已开启：向量索引服务故障' : '已关闭：向量索引服务故障'), 'info');
       return;
     }
     if (target.id === 'upload-file') {
@@ -6720,7 +6750,7 @@ def main():
     shown_host = "127.0.0.1" if args.host in ("0.0.0.0", "::", "") else args.host
     url = f"http://{shown_host}:{port}/"
     print(f"口腔健康管理系统 H5 前端已启动：{url}", flush=True)
-    print("仅本机演示；数据保存在当前浏览器 localStorage。按 Ctrl+C 结束服务。", flush=True)
+    print("数据保存在当前浏览器 localStorage。按 Ctrl+C 结束服务。", flush=True)
     if not args.no_browser:
         threading.Timer(0.4, lambda: webbrowser.open(url)).start()
     try:
